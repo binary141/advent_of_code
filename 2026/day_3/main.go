@@ -63,23 +63,7 @@ func main() {
 
 				count += plainSquare(row, col, i, maxSize, lines)
 
-				count += check45degree(row, col, i, maxSize, lines)
-				// count += checkNegative45degree(row, col, i, maxSize, lines)
-
-				// try to assume that we are a corner on +45 degrees (positive x slope, or rotated clockwise)
-				// if (row+1 < maxSize) && isSquare(lines[row+1][col+i]) && // one row down
-				// 	(col-1 > 0) && isSquare(lines[row+i][col-1]) && // one column to the left
-				// 	(row+1+i < maxSize && col+i-1 < maxSize) && isSquare(lines[row+i+1][col+i-1]) { // opposite corner
-				// 	count += 1
-				// }
-
-				// try to assume that we are a corner on -45 degrees (negative x slope, or rotated counter-clockwise)
-				// if (row+1 < maxSize) && isSquare(lines[row+1][col+i]) && // one row down
-				// 	(row+1+i < maxSize && col-1 > 0) && isSquare(lines[row+1+i][col-1]) && // one column to the left
-				// 	(row+1+i < maxSize && col+i-1 < maxSize) && isSquare(lines[row+i+1][col+i-1]) { // opposite corner
-				// 	count += 1
-				// }
-
+				count += checkRotation(row, col, i, maxSize, lines)
 			}
 		}
 	}
@@ -101,32 +85,39 @@ func plainSquare(row, col, i, maxSize int, lines []string) int {
 	return 0
 }
 
-func check45degree(row, col, i, maxSize int, lines []string) int {
-	if row+1 >= maxSize {
-		return 0
-	}
-	if col+i >= maxSize {
-		return 0
-	}
-	if col-1 < 0 {
-		return 0
-	}
-	if row+1+i >= maxSize {
-		return 0
-	}
-	if col+i-1 >= maxSize {
-		return 0
+func checkRotation(row, col, i, maxSize int, lines []string) int {
+	count := 0
+
+	for t := range i {
+		factor := t // int(math.Ceil(float64(i) / float64(2)))
+		// fmt.Printf("Factor is %d\n", factor)
+
+		if row+factor >= maxSize {
+			continue
+		}
+		if col+i >= maxSize {
+			continue
+		}
+		if col-factor < 0 {
+			continue
+		}
+		if row+factor+i >= maxSize {
+			continue
+		}
+		if col+i-factor >= maxSize {
+			continue
+		}
+
+		if isSquare(lines[row+factor][col+i]) &&
+			isSquare(lines[row+i][col-factor]) &&
+			isSquare(lines[row+factor+i][col+i-factor]) {
+
+			fmt.Printf("Checking %d/%d -> %v\n", row+factor, col+i, isSquare(lines[row+factor][col+i]))
+			fmt.Printf("Checking %d/%d -> %v\n", row+i, col-factor, isSquare(lines[row+i][col-factor]))
+			fmt.Printf("Checking %d/%d -> %v\n\n\n", row+factor+i, col+i-factor, isSquare(lines[row+factor+i][col+i-factor]))
+			count++
+		}
 	}
 
-	if isSquare(lines[row+1][col+i]) &&
-		isSquare(lines[row+i][col-1]) &&
-		isSquare(lines[row+1+i][col+i-1]) {
-
-		fmt.Printf("Checking %d/%d -> %v\n", row+1, col+i, isSquare(lines[row+1][col+i]))
-		fmt.Printf("Checking %d/%d -> %v\n", row+i, col-1, isSquare(lines[row+i][col-1]))
-		fmt.Printf("Checking %d/%d -> %v\n\n\n", row+1+i, col+i-1, isSquare(lines[row+1+i][col+i-1]))
-		return 1
-	}
-
-	return 0
+	return count
 }
